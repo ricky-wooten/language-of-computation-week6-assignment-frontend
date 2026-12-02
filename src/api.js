@@ -43,3 +43,16 @@ export const api = {
   post: (path, data) => send('POST', path, data),
   put: (path, data) => send('PUT', path, data),
 }
+
+// Reads every page of a list (the backend returns at most 100 items at a time).
+export async function getAll(path, params = {}, options) {
+  const items = []
+  let total
+  do {
+    const page = await api.get(path, { ...params, limit: 100, offset: items.length }, options)
+    if (page.items.length === 0) break
+    items.push(...page.items)
+    total = page.total
+  } while (items.length < total)
+  return items
+}
